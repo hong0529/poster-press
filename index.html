@@ -5,8 +5,15 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="poster-storage" content="browser" />
     <meta name="theme-color" content="#f5f3ec" />
-    <title>포스터 인쇄소 · Poster Press</title>
-    <link rel="icon" href="data:," />
+    <title>포스터 인쇄소 · 무료 포스터 만들기 | Poster Press</title>
+    <meta name="description" content="제목 한 줄로 궤도, 물결, 개화 포스터를 만들고 PNG로 저장하세요. 사진의 색과 어울리는 테마도 찾을 수 있어요." />
+    <link rel="canonical" href="https://hong0529.github.io/poster-press/" />
+    <meta property="og:title" content="포스터 인쇄소 · Poster Press" />
+    <meta property="og:description" content="제목과 두 가지 잉크로 나만의 포스터를 만들어요." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://hong0529.github.io/poster-press/" />
+    <meta property="og:locale" content="ko_KR" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232545c4'/%3E%3Cpath stroke='white' stroke-width='3' d='M12 6L5 26M20 6l-7 20M28 6l-7 20'/%3E%3C/svg%3E" />
     <style>
       :root {
         color-scheme: light;
@@ -273,6 +280,25 @@
       #status {
         overflow-wrap: anywhere;
       }
+      .quiet {
+        font-size: 13px;
+        color: #454c45;
+        border: 0;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        padding: 6px 2px;
+      }
+      .aux { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
+      .lab-block { margin-top: 22px; padding: 16px; background:#fffefa; border:1px solid var(--rule); }
+      .lab-block h3 { margin:0; font-size:16px; }
+      .lab-block p, .lab-block a { font-size:14px; }
+      .metrics { display:grid; gap:8px; margin:14px 0; font-size:14px; }
+      .metric { display:grid; grid-template-columns: 5em 1fr auto; align-items:center; gap:10px; }
+      meter { width:100%; height:18px; }
+      #path { overflow-wrap:anywhere; }
+      #photo { width:100%; margin-top:10px; }
+      #photo::file-selector-button { padding:7px 12px; background:var(--paper); border:1px solid; cursor:pointer; }
+      footer a { margin-right:16px; font-size:14px; }
       footer {
         padding: 18px 0 28px;
         border-top: 1px solid var(--rule);
@@ -355,10 +381,25 @@
               </div>
             </fieldset>
             <div class="actions">
-              <button class="primary" id="save">보관함에 저장</button
-              ><button id="download">PNG 내려받기 ↓</button>
+              <button class="primary" id="download">PNG 내려받기 ↓</button>
+              <button id="save">보관함에 저장</button>
+            </div>
+            <div class="aux">
+              <button class="quiet" id="share">사이트 링크 복사</button>
+              <button class="quiet" id="shuffle">테마 섞기</button>
+              <button class="quiet" id="recommend">사진으로 테마 찾기</button>
             </div>
             <p id="status" role="status"></p>
+            <div id="photoPanel" class="lab-block" hidden>
+              <label for="photo">사진에서 어울리는 색 찾기</label>
+              <p>사진은 이 기기에서만 읽어요. 색을 비교해 가장 비슷한 테마를 적용해요.</p>
+              <input id="photo" type="file" accept="image/png,image/jpeg,image/webp" />
+              <p id="match" role="status"></p>
+              <div id="teach" hidden>
+                <p>다른 결과를 원하면 원하는 테마를 선택한 뒤 이 사진을 학습 예시로 추가하세요. 예시는 새로고침할 때 사라져요.</p>
+                <button class="quiet" id="learn">선택한 테마로 학습</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -368,7 +409,15 @@
         <div class="collection" id="collection" aria-label="저장된 포스터"></div>
       </section>
       <details class="section" id="lab">
-        <summary>실습실 · 저장 과정, 구독과 전환</summary>
+        <summary>실습실 · 행동 분석, 저장과 구독</summary>
+        <section class="lab-block">
+          <h3>이 브라우저의 이용 통계</h3>
+          <p id="visits"></p>
+          <div class="metrics" id="metrics"></div>
+          <p id="rate"></p>
+          <p id="path"></p>
+          <p class="sub">새로고침도 열람 1회예요. 내려받기는 버튼을 누른 횟수로 세요. 통계는 이 브라우저에만 남아요.</p>
+        </section>
         <p class="sub" id="explain"></p>
         <pre id="trace" aria-label="최근 동작"></pre>
         <div class="actions">
@@ -389,7 +438,24 @@
           </div>
         </div>
       </details>
-      <footer>Poster Press · 포스터 인쇄소</footer>
+      <details class="section">
+        <summary>포스터 만드는 법과 보관 안내</summary>
+        <div class="practice">
+          <div>
+            <h3>포스터를 어떻게 만드나요?</h3>
+            <p>제목을 쓰고 테마를 골라 보세요. 짧은 제목은 크게, 긴 제목은 한 줄에 맞게 작아져요. 완성된 그림은 720 × 900 픽셀의 PNG로 바로 받을 수 있어요.</p>
+          </div>
+          <div>
+            <h3>사진과 작품은 어디에 남나요?</h3>
+            <p>추천에 쓴 사진은 저장하지 않아요. 보관함에는 제목과 테마가 남아요. 다른 기기로 가져가려면 PNG 파일을 옮겨 주세요. 링크 복사는 사이트 주소만 복사해요.</p>
+          </div>
+        </div>
+      </details>
+      <footer>
+        <a href="https://github.com/hong0529/poster-press/issues/new" rel="noreferrer" target="_blank">의견 보내기 ↗</a>
+        <a href="https://github.com/hong0529/poster-press/issues" rel="noreferrer" target="_blank">공개 글과 댓글 ↗</a>
+        <p>GitHub에서 작성한 글과 댓글은 공개돼요. 개인 정보는 적지 마세요.</p>
+      </footer>
     </main>
     <script>
       "use strict";
@@ -430,6 +496,56 @@
         draftId = null,
         stage = 0;
       let works = [];
+      // A view can contain several requests to download, including one before saving.
+      const statsKey = "poster-press.stats.v1";
+      const actions = { edit: "편집", save: "저장", download: "내려받기", share: "링크 복사" };
+      const seen = new Set();
+      const path = [];
+      function record(action) {
+        const stats = { views: 0, reached: 0, direct: 0, edit: 0, save: 0, download: 0, share: 0 };
+        try {
+          const stored = JSON.parse(localStorage.getItem(statsKey));
+          for (const key of Object.keys(stats)) {
+            if (Number.isSafeInteger(stored?.[key]) && stored[key] >= 0) stats[key] = stored[key];
+          }
+        } catch {
+          // Private browsing can disable local storage.
+        }
+        stats[action]++;
+        if (action === "download" && !seen.has("download")) {
+          stats.reached++;
+          if (!seen.has("save")) stats.direct++;
+        }
+        seen.add(action);
+        path.push(actions[action] || "열기");
+        if (path.length > 8) path.shift();
+        try {
+          localStorage.setItem(statsKey, JSON.stringify(stats));
+        } catch {
+          byId("visits").textContent = "브라우저가 통계 저장을 차단했어요.";
+          byId("path").textContent = path.join(" → ");
+          return;
+        }
+        byId("visits").textContent = "페이지 열람 " + stats.views + "회 · 편집은 열람당 처음 한 번만 집계";
+        const maximum = Math.max(1, ...Object.keys(actions).map(key => stats[key]));
+        const metrics = byId("metrics");
+        metrics.replaceChildren();
+        for (const [key, label] of Object.entries(actions)) {
+          const row = document.createElement("div");
+          row.className = "metric";
+          const bar = document.createElement("meter");
+          bar.setAttribute("aria-label", label);
+          bar.max = maximum;
+          bar.value = stats[key];
+          row.append(label, bar, stats[key] + "회");
+          metrics.append(row);
+        }
+        const percent = Math.round(100 * stats.reached / stats.views);
+        byId("rate").textContent = "내려받기를 누른 열람 " + stats.reached + "회 (" + percent +
+          "%) · 이 중 저장 전 내려받기 " + stats.direct + "회";
+        byId("path").textContent = "지금 탭의 최근 행동  " + path.join(" → ");
+      }
+      record("views");
       function circle(x, y, r, color) {
         ctx.fillStyle = color;
         ctx.beginPath();
@@ -520,12 +636,118 @@
           .join("   →   ");
       }
       function edit() {
+        if (!seen.has("edit")) record("edit");
         draftId = null;
         status.textContent = "";
         advance(1);
         draw();
       }
       titleInput.addEventListener("input", edit);
+      function chooseTheme(next) {
+        theme = next;
+        document.querySelector('input[value="' + theme + '"]').checked = true;
+        edit();
+      }
+      byId("shuffle").addEventListener("click", () => {
+        const other = Object.keys(themes).filter(key => key !== theme);
+        chooseTheme(other[Math.floor(Math.random() * other.length)]);
+      });
+      byId("share").addEventListener("click", async () => {
+        const url = document.querySelector('link[rel="canonical"]').href;
+        try {
+          await navigator.clipboard.writeText(url);
+          record("share");
+          status.textContent = "사이트 주소를 복사했어요.";
+        } catch {
+          status.textContent = "이 주소를 복사하세요  " + url;
+        }
+      });
+      byId("recommend").addEventListener("click", () => {
+        const panel = byId("photoPanel");
+        panel.hidden = !panel.hidden;
+        byId("recommend").setAttribute("aria-expanded", String(!panel.hidden));
+      });
+      // A training example is one 3-bin colour histogram paired with its label.
+      const examples = [
+        { label: "orbit", vector: [1, 0, 0] },
+        { label: "tide", vector: [0, 1, 0] },
+        { label: "bloom", vector: [0, 0, 1] },
+      ];
+      let photoVector;
+      function colourHistogram(image) {
+        const sample = document.createElement("canvas");
+        sample.width = sample.height = 48;
+        const brush = sample.getContext("2d");
+        brush.drawImage(image, 0, 0, 48, 48);
+        const pixels = brush.getImageData(0, 0, 48, 48).data;
+        const votes = { orbit: 0, tide: 0, bloom: 0 };
+        const inks = Object.entries(themes).map(([key, style]) => ({
+          key, channels: style.color.slice(1).match(/../g).map(pair => parseInt(pair, 16))
+        }));
+        for (let index = 0; index < pixels.length; index += 4) {
+          const rgb = pixels.subarray(index, index + 3);
+          if (pixels[index + 3] < 128 || Math.max(...rgb) - Math.min(...rgb) < 20) continue;
+          let bestDistance = Infinity;
+          let best;
+          for (const { key, channels } of inks) {
+            const distance = channels.reduce((sum, color, i) => sum + (color - rgb[i]) ** 2, 0);
+            if (distance < bestDistance) {
+              bestDistance = distance;
+              best = key;
+            }
+          }
+          votes[best]++;
+        }
+        const total = votes.orbit + votes.tide + votes.bloom;
+        return total ? Object.values(votes).map(value => value / total) : null;
+      }
+      function classify(vector) {
+        let closest = Infinity;
+        let prediction;
+        for (const example of examples) {
+          const distance = example.vector.reduce((sum, value, i) => sum + (vector[i] - value) ** 2, 0);
+          if (distance <= closest) {
+            closest = distance;
+            prediction = example.label;
+          }
+        }
+        return prediction;
+      }
+      byId("learn").addEventListener("click", () => {
+        if (!photoVector) return;
+        examples.push({ label: theme, vector: photoVector });
+        byId("match").textContent = themes[theme].name + " 예시를 추가했어요. 비슷한 사진으로 비교해 보세요.";
+        byId("teach").hidden = true;
+      });
+      byId("photo").addEventListener("change", async event => {
+        const input = event.currentTarget;
+        const file = input.files[0];
+        if (!file) return;
+        const result = byId("match");
+        byId("teach").hidden = true;
+        photoVector = null;
+        const formats = ["image/png", "image/jpeg", "image/webp"];
+        if (!formats.includes(file.type) || file.size > 10 * 1024 * 1024) {
+          result.textContent = "10MB 이하의 PNG, JPEG, WebP 파일을 골라 주세요.";
+          input.value = "";
+          return;
+        }
+        input.disabled = true;
+        try {
+          const image = await createImageBitmap(file);
+          photoVector = colourHistogram(image);
+          image.close();
+          const winner = photoVector && classify(photoVector);
+          if (winner) chooseTheme(winner);
+          byId("teach").hidden = !winner;
+          result.textContent = winner ? themes[winner].name + " 테마를 적용했어요." : "색이 더 뚜렷한 사진을 골라 주세요.";
+        } catch {
+          result.textContent = "사진을 읽을 수 없어요. 다른 사진을 골라 주세요.";
+        } finally {
+          input.disabled = false;
+          input.value = "";
+        }
+      });
       document.querySelectorAll("input[name=theme]").forEach((input) => {
         input.addEventListener("change", () => {
           theme = input.value;
@@ -615,6 +837,7 @@
             }
           }
           await loadWorks();
+          record("save");
           advance(2);
           status.textContent = "‘" + title + "’ 저장 완료 · " + (serverMode ? "SQLite" : "이 브라우저");
         } catch (error) {
@@ -628,6 +851,7 @@
         link.download = "poster-" + theme + ".png";
         link.href = canvas.toDataURL("image/png");
         link.click();
+        record("download");
         advance(3);
         status.textContent = "PNG 파일을 만들었어요.";
       });
